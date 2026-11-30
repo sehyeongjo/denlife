@@ -57,6 +57,7 @@ import {
   shiftMonth,
   today,
   totals,
+  validDate,
   validSnapshot,
   type Asset,
   type Category,
@@ -490,12 +491,8 @@ function TransactionEditor({
       setError("거래 이름을 입력해 주세요.");
       return;
     }
-    if (
-      !date ||
-      date > today() ||
-      new Date(date).toISOString().slice(0, 10) !== date
-    ) {
-      setError("오늘 또는 이전의 거래 날짜를 선택해 주세요.");
+    if (!validDate(date)) {
+      setError("올바른 거래 날짜를 선택해 주세요.");
       return;
     }
     if (
@@ -763,7 +760,6 @@ function TransactionEditor({
             <input
               type="date"
               value={date}
-              max={today()}
               onChange={(event) => setDate(event.target.value)}
               required
             />
