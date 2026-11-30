@@ -237,9 +237,11 @@ export function cashflowTrend(
     expense: 0,
   }));
   const byKey = new Map(points.map((point) => [point.key, point]));
+  const total = { income: 0, expense: 0 };
   let missing = 0;
   for (const item of transactions) {
     if (isManagement(item) || item.type === "transfer") continue;
+    if (item.type === "income" && item.category === "salary") continue;
     const point = byKey.get(
       mode === "year" ? item.date.slice(0, 7) : item.date,
     );
@@ -250,6 +252,7 @@ export function cashflowTrend(
       continue;
     }
     point[item.type] += amount;
+    total[item.type] += amount;
   }
-  return { points, missing };
+  return { points, total, missing };
 }

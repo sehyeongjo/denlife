@@ -138,7 +138,7 @@ test("the initial income is counted once and an empty month or year never reuses
   assert.equal(totals(periodTransactions(reporting, "2026-11", "year"), "DKK").income, 2_415_038);
   assert.equal(totals(periodTransactions(reporting, "2027-11", "year"), "DKK").income, 0);
   assert.equal(categoryBreakdown(periodTransactions(reporting, "2026-11", "month"), "DKK", "income").total, 2_415_038);
-  assert.equal(cashflowTrend(reporting, "DKK", "2026-11", "month").points[0].income, 2_415_038);
+  assert.equal(cashflowTrend(reporting, "DKK", "2026-11", "month").points[0].income, 0);
   assert.equal(withInitialSalary([], "asset-savings").length, 0);
   assert.equal(withInitialSalary([salary("2026-10-30")]).length, 1);
 });
@@ -369,10 +369,12 @@ test("category shares sum registration-rate amounts and separate income from exp
   });
 });
 
-test("cashflow fills every day and month, handles leap years, missing rates and year boundaries", () => {
+test("cashflow excludes salary income from daily and monthly points and totals", () => {
   const transactions = [
-    expense("daily"),
+    expense("daily", { category: "salary" }),
     expense("income", { type: "income", amountMinor: 30000 }),
+    salary("2024-02-29"),
+    salary("2024-02-28", 2_000_000, { currency: "EUR" }),
     expense("usd", { currency: "USD", amountMinor: 1000 }),
     expense("march", { date: "2024-03-01", amountMinor: 20000 }),
     expense("prior", { date: "2023-02-28" }),
@@ -381,6 +383,7 @@ test("cashflow fills every day and month, handles leap years, missing rates and 
   const daily = cashflowTrend(transactions, "DKK", "2024-02", "month");
   assert.equal(daily.points.length, 29);
   assert.equal(daily.missing, 1);
+  assert.deepEqual(daily.total, { income: 30000, expense: 15000 });
   assert.deepEqual(daily.points[0], {
     key: "2024-02-01",
     label: "1일",
@@ -398,6 +401,7 @@ test("cashflow fills every day and month, handles leap years, missing rates and 
   assert.equal(cashflowTrend([], "DKK", "2026-12", "month").points.length, 31);
   const yearly = cashflowTrend(transactions, "DKK", "2024-02", "year");
   assert.equal(yearly.points.length, 12);
+  assert.deepEqual(yearly.total, { income: 30000, expense: 35000 });
   assert.equal(yearly.points[1].expense, 15000);
   assert.equal(yearly.points[1].income, 30000);
   assert.equal(yearly.points[2].expense, 20000);

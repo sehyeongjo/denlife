@@ -5,7 +5,6 @@ import {
   categoryInfo,
   fractionDigits,
   money,
-  totals,
   type CustomCategory,
   type Transaction,
 } from "@/lib/ledger";
@@ -16,7 +15,7 @@ import {
 } from "@/lib/ledger-analytics";
 
 const series = [
-  { key: "income", label: "수입", color: "#3182f6" },
+  { key: "income", label: "수입 (급여 제외)", color: "#3182f6" },
   { key: "expense", label: "지출", color: "#e5484d" },
 ] as const;
 
@@ -37,14 +36,13 @@ export default function LedgerCharts({
 }) {
   const chartId = useId();
   const [activeKey, setActiveKey] = useState("");
-  const { points, missing } = cashflowTrend(
+  const { points, total, missing } = cashflowTrend(
     transactions,
     currency,
     month,
     mode,
   );
   const breakdown = categoryBreakdown(transactions, currency, breakdownType);
-  const total = totals(transactions, currency);
   const active = points.find((point) => point.key === activeKey);
   const amounts = active ?? total;
   const max = Math.max(
@@ -116,8 +114,8 @@ export default function LedgerCharts({
               {mode === "year" ? "월별" : "일별"} 그래프
             </title>
             <desc id={`${chartId}-desc`}>
-              파란 선은 수입, 빨간 선은 지출입니다. 그래프 상세 기간 선택에서 각
-              기간의 정확한 금액을 확인할 수 있습니다.
+              파란 선은 급여를 제외한 수입, 빨간 선은 지출입니다. 그래프 상세
+              기간 선택에서 각 기간의 정확한 금액을 확인할 수 있습니다.
             </desc>
             {[0, 0.5, 1].map((ratio) => (
               <g key={ratio}>
