@@ -506,3 +506,17 @@ test("custom categories persist while old ledgers remain readable", () => {
     ),
   );
 });
+
+test("only expenses can be flagged as excluded from living costs", () => {
+  const expense = demoTransactions("2026-11")[1];
+  const ledger = { ...newLedger(), transactions: [{ ...expense, excludeLiving: true }] };
+  assert.deepEqual(parseLedger(JSON.stringify(ledger)), ledger);
+  for (const flag of [false, "true", 1])
+    assert.throws(() =>
+      parseLedger(JSON.stringify({ ...ledger, transactions: [{ ...expense, excludeLiving: flag }] })),
+    );
+  const income = demoTransactions("2026-11")[0];
+  assert.throws(() =>
+    parseLedger(JSON.stringify({ ...ledger, transactions: [{ ...income, excludeLiving: true }] })),
+  );
+});

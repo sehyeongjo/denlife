@@ -905,6 +905,18 @@ svg {
 .form-field input[type="date"] {
   appearance: none;
 }
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--secondary);
+  margin: 25px 0;
+}
+.check-field input {
+  width: 20px;
+  height: 20px;
+}
 .form-grid {
   display: flex;
   flex-direction: column;

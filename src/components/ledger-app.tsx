@@ -397,6 +397,9 @@ function TransactionEditor({
   );
   const [date, setDate] = useState(transaction?.date ?? today());
   const [note, setNote] = useState(transaction?.note ?? "");
+  const [excludeLiving, setExcludeLiving] = useState(
+    Boolean(transaction?.excludeLiving),
+  );
   const [snapshot, setSnapshot] = useState<RateSnapshot | null>(
     transaction?.fx ?? null,
   );
@@ -540,6 +543,9 @@ function TransactionEditor({
         category: type === "transfer" ? "management" : category,
         date,
         note: note.trim(),
+        ...(type === "expense" && category !== "management" && excludeLiving
+          ? { excludeLiving: true }
+          : {}),
         createdAt: (draftCreatedAt.current ??= new Date().toISOString()),
         fx: structuredClone(fx),
       };
@@ -774,6 +780,21 @@ function TransactionEditor({
             onChange={(event) => setNote(event.target.value)}
           />
         </label>
+        {type === "expense" && category !== "management" && (
+          <label className="check-field">
+            <input
+              type="checkbox"
+              checked={excludeLiving}
+              onChange={(event) => setExcludeLiving(event.target.checked)}
+            />
+            생활비 제외
+          </label>
+        )}
+        {type === "expense" && category !== "management" && excludeLiving && (
+          <p className="footnote">
+            생활비 잔액에서는 빼지 않고 선택한 자산의 잔액에서만 차감해요.
+          </p>
+        )}
         <details className="rate-notice" open={manual || Boolean(rateError)}>
           <summary>
             적용 환율 <ChevronDown size={17} />
@@ -1044,6 +1065,12 @@ function TransactionDetail({
           <dt>날짜</dt>
           <dd>{transaction.date}</dd>
         </div>
+        {transaction.excludeLiving && (
+          <div>
+            <dt>생활비</dt>
+            <dd>제외</dd>
+          </div>
+        )}
         {transaction.note && (
           <div>
             <dt>메모</dt>

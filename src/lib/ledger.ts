@@ -70,6 +70,8 @@ export type Transaction = {
   category: Category;
   date: string;
   note: string;
+  // Expense still lowers the asset balance but is left out of the living budget.
+  excludeLiving?: boolean;
   createdAt: string;
   fx: RateSnapshot;
 };
@@ -370,6 +372,9 @@ export function parseLedger(raw: string): Ledger {
       !validDate(transaction.date) ||
       typeof transaction.note !== "string" ||
       transaction.note.length > 500 ||
+      (transaction.excludeLiving !== undefined &&
+        (transaction.excludeLiving !== true ||
+          transaction.type !== "expense")) ||
       typeof transaction.createdAt !== "string" ||
       Number.isNaN(Date.parse(transaction.createdAt)) ||
       !validSnapshot(transaction.fx) ||

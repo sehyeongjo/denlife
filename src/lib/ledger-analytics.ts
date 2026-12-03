@@ -122,7 +122,9 @@ export function livingBudget(
     (item) =>
       item.date <= asOf &&
       ((item.type === "income" && item.category === "salary") ||
-        (item.type === "expense" && !isManagement(item))),
+        (item.type === "expense" &&
+          !isManagement(item) &&
+          !item.excludeLiving)),
   );
   entries.sort(
     (a, b) =>

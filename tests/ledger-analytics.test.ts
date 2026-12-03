@@ -477,3 +477,15 @@ test("outgoing and incoming transfers are excluded from both charts in every per
       );
   }
 });
+
+test("expenses excluded from living costs still lower the asset balance", () => {
+  const transactions = [
+    salary("2026-12-01"),
+    expense("rent", { date: "2026-12-02", amountMinor: 10_000 }),
+    expense("trip", { date: "2026-12-03", amountMinor: 50_000, excludeLiving: true }),
+  ];
+  const budget = livingBudget(transactions, "DKK", "2026-12-31", "", "2026-12")!;
+  assert.equal(budget.expense, 10_000);
+  assert.equal(budget.remaining, 2_000_000 - 500_000 - 10_000);
+  assert.equal(totals(transactions, "DKK").balance, 2_000_000 - 60_000);
+});
